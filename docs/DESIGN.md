@@ -65,15 +65,14 @@ Mot de passe maître ──Argon2id──▶ KEK (clé de chiffrement de clés)
 
 Crates prévues : `chacha20poly1305`, `argon2`, `rand_core` (OsRng), `zeroize`, `secrecy`, `bip39`.
 
-### 4.2 Clé de secours : 13 mots
+### 4.2 Clé de secours : 13 mots (BIP39)
 
-Si le mot de passe est perdu, la clé de secours permet de récupérer la MK.
+Si le mot de passe est perdu, la phrase de secours permet de récupérer la MK.
 
-- 12 mots de la liste **BIP39** = 128 bits d'entropie (+ 4 bits de somme de contrôle).
-- **13e mot** = version du format + somme de contrôle supplémentaire, pour détecter une faute de frappe et faire évoluer le format plus tard.
-- La phrase est dérivée en clé (Argon2id) qui chiffre une **seconde copie de la MK**. Elle n'est jamais stockée et n'est affichée qu'une fois, à la création du coffre.
-
-> À noter : 13 mots n'est pas un format BIP39 standard (12, 15, 18, 21 ou 24). On réutilise la liste de mots BIP39 (lisible, en plusieurs langues), mais l'encodage du 13e mot est propre à Darkey.
+- **Mots 1 à 12** : une phrase **BIP39** standard (liste de mots anglaise) = 128 bits d'entropie + la somme de contrôle BIP39 de 4 bits.
+- **13e mot** : propre à Darkey, tiré de la même liste BIP39. Ses 11 bits contiennent la version du format (3 bits) et une somme de contrôle SHA-256 de 8 bits sur la version et l'entropie. Une faute de frappe est détectée, et le format peut évoluer.
+- La saisie tolère majuscules et espaces multiples.
+- L'entropie est dérivée en clé (Argon2id, sel dédié) qui chiffre une **seconde copie de la MK**. La phrase n'est jamais stockée et n'est affichée qu'une fois, à la création du coffre.
 
 ### 4.3 En transit
 
@@ -151,8 +150,8 @@ Stockage : **SQLite** en local, **Postgres** sur VPS (via `sqlx`).
 
 Binaires GitHub Releases (macOS, Linux, Windows), Homebrew, `cargo install darkey-cli`, image Docker pour `darkey-api`, installeurs Tauri pour le desktop.
 
-## 10. Questions ouvertes
+## 10. Décisions
 
-1. Le 13e mot de la phrase de secours : d'accord avec « version + somme de contrôle » ?
-2. Nom de l'organisation GitHub.
-3. Le site doit-il être multilingue dès le départ (Moviess gère 3 langues) ?
+- Organisation GitHub : `darkey-dev`, un dépôt par composant.
+- Phrase de secours : 12 mots BIP39 + un 13e mot version/somme de contrôle (section 4.2).
+- Site : en français pour l'instant, mais tous les textes passent par des fichiers de traduction (`fr` par défaut) pour ajouter d'autres langues plus tard. Moviess gère déjà l'i18n, on garde ce mécanisme.
